@@ -1546,10 +1546,28 @@ bool Foam::phaseSystem::equilibrateDiluteVolumes()
                 {
                     ekNew = ek - pI*dAlpha/alphaRhok;
                     ecNew = ec + pI*dAlpha/alphaRhoc;
+
+                    // A phase compressed at its upper temperature limit is
+                    // compressed at that temperature, and the excess goes to
+                    // the other phase (the total energy is unchanged).
+                    // Otherwise every step is rejected and the phase is left
+                    // as a pocket out of pressure equilibrium
+                    if (dAlpha < 0 && ekNew >= ekMax)
+                    {
+                        const scalar ekCap = max(ek, (1 - 1e-9)*ekMax);
+                        ecNew += alphaRhok*(ekNew - ekCap)/alphaRhoc;
+                        ekNew = ekCap;
+                    }
+                    else if (dAlpha > 0 && ecNew >= ecMax)
+                    {
+                        const scalar ecCap = max(ec, (1 - 1e-9)*ecMax);
+                        ekNew += alphaRhoc*(ecNew - ecCap)/alphaRhok;
+                        ecNew = ecCap;
+                    }
                     if
                     (
-                        ekNew > ekMin && ekNew < ekMax
-                     && ecNew > ecMin && ecNew < ecMax
+                        ekNew > ekMin && ekNew <= ekMax
+                     && ecNew > ecMin && ecNew <= ecMax
                      && validRho(k, alphaRhok/(alphak + dAlpha), celli)
                      && validRho(c, alphaRhoc/(alphac - dAlpha), celli)
                     )
