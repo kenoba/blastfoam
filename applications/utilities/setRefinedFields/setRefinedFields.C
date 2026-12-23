@@ -269,6 +269,10 @@ void readAndAddAllFields(const fvMesh& mesh)
 {
     wordHashSet readFields;
 
+    // Construct the mesh's cell volumes, registered as "Vc", so that a Vc
+    // file (written by writeCellVolumes) is not read as a field of that name
+    mesh.V();
+
     // Get all fields present at the current time
     IOobjectList objects(mesh, mesh.time().name());
 
