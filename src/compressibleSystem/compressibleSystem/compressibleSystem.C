@@ -540,7 +540,7 @@ Foam::compressibleSystem::compressibleSystem
         IOobject
         (
             "g",
-            mesh.time().name(),
+            mesh.time().constant(),
             mesh,
             IOobject::READ_IF_PRESENT,
             IOobject::NO_WRITE,
